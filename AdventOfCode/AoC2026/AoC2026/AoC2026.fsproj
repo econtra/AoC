@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<OutputType>Exe</OutputType>
+	<TargetFramework>net8.0</TargetFramework>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<Compile Include="Input.fs" />
+	<Compile Include="Day01.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<!-- Puzzle inputs are personal and git-ignored; copy them next to the build output
+		 so the app can also find them relative to the executable if needed. -->
+	<None Include="Inputs\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
