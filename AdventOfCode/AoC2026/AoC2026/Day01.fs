@@ -14,34 +14,47 @@ let part1 (input: string[]) =
 let part2 (input: string[]) =
     input.Length
 
+let input = System.IO.File.ReadAllLines("Inputs\\part1.txt")
 
 [<EntryPoint>]
 let main _argv =
+    
+    let charToInt (a : char) = match a with
+                                  | 'r' -> 0
+                                  | 'o' -> 1
+                                  | 'y' -> 2
+                                  | 'g' -> 3
+                                  | 'b' -> 4
+                                  | 'v' -> 5
+                                  | _ -> failwith "invalid char"
 
-    let arrayofinput = System.IO.File.ReadAllLines("Inputs\\part1.txt")
+    let distanceMoved (x,y) = (y - x + 5) % 6 + 1
+                            
 
-    // arrayofinput first element is "seed: abcd". save the abcd in a string variable called seed
-    let seed = arrayofinput.[0].Split(':').[1].Trim()
-    // next element is pw_start
-    let pw_start = arrayofinput.[1].Split(':').[1].Trim() |> int
-    // next is pw_length
-    let pw_length = int (arrayofinput.[2].Split(':').[1].Trim())
+    let program = input
+                  |> Array.exactlyOne
+                  |> Seq.map charToInt
+                  |> Seq.append [0]
 
-    let min_length = pw_start + pw_length
+    let res1 = program |> Seq.pairwise
+                       |> Seq.sumBy distanceMoved
 
-    let unfolder (state : string * int) =
-        let (pw,step) = state
-        if pw.Length >  min_length+1 then None
-        else
-            let characters_to_copy = pw.Substring(0, step) |> Seq.rev |> Seq.toArray |> System.String
-            let next_state = pw.Substring(1) + characters_to_copy,step + 1
-            Some (next_state, next_state)
 
-    let final_step = Array.unfold unfolder (seed, 1) |> Array.map fst |> Array.last
+    let counts = program |> Seq.countBy id
+                         |> Seq.sortBy fst
+              
+    let fullLapsDistance = counts |> Seq.map snd
+                                  |> Seq.sumBy (fun x -> (x - 1) * 6)
 
-    let res = final_step.Substring(pw_start, pw_length)
+    let nonFullLapsDistance = counts |> Seq.map fst
+                                     |> Seq.tail
+                                     |> Seq.sortDescending
+                                     |> Seq.append [0]
+                                     |> Seq.pairwise
+                                     |> Seq.sumBy distanceMoved
+                             
 
-    printfn "Part 1: %s" res
+    let total = fullLapsDistance + nonFullLapsDistance
 
 
     0
