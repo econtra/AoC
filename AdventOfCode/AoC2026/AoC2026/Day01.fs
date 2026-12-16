@@ -14,30 +14,34 @@ let part1 (input: string[]) =
 let part2 (input: string[]) =
     input.Length
 
+
 [<EntryPoint>]
 let main _argv =
-    printfn "Day 01"
 
-    let listofinput = System.IO.File.ReadAllLines("Inputs\\part1.txt")
+    let arrayofinput = System.IO.File.ReadAllLines("Inputs\\part1.txt")
 
+    // arrayofinput first element is "seed: abcd". save the abcd in a string variable called seed
+    let seed = arrayofinput.[0].Split(':').[1].Trim()
+    // next element is pw_start
+    let pw_start = arrayofinput.[1].Split(':').[1].Trim() |> int
+    // next is pw_length
+    let pw_length = int (arrayofinput.[2].Split(':').[1].Trim())
 
+    let min_length = pw_start + pw_length
 
-    let result = listofinput
-                 |> Array.countBy id
-                 |> Array.sortByDescending snd
-                 |> Array.take 3
-                 |> Array.fold (fun acc (key, _) -> acc * int key) 1
+    let unfolder (state : string * int) =
+        let (pw,step) = state
+        if pw.Length >  min_length+1 then None
+        else
+            let characters_to_copy = pw.Substring(0, step) |> Seq.rev |> Seq.toArray |> System.String
+            let next_state = pw.Substring(1) + characters_to_copy,step + 1
+            Some (next_state, next_state)
 
+    let final_step = Array.unfold unfolder (seed, 1) |> Array.map fst |> Array.last
 
-    printfn "Part 1: %d" (result)
+    let res = final_step.Substring(pw_start, pw_length)
 
+    printfn "Part 1: %s" res
 
-    let result2 = listofinput
-                  |> Array.countBy id
-                  |> Array.sortBy snd
-                  |> Array.take 3
-                  |> Array.fold (fun acc (key, _) -> acc * int key) 1
-
-    printfn "Part 2: %d" (result2)
 
     0
