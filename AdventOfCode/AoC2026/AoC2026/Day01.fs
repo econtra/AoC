@@ -18,83 +18,32 @@ let input = System.IO.File.ReadAllLines("Inputs\\part1.txt")
 
 [<EntryPoint>]
 let main _argv =
-    
-    let append6 (x : string) =
-        if x = "0" then
-            "6"
-        else 
-            x + "6"
-    
-    let append3 (x : string) =
-        if x = "0" then
-            "3"
-        else 
-            x + "3"
 
-    let times9 (x : string) =
-        let n = int x
-        string (n * 9)
-
-    let times6 (x : string) =
-        let n = int x
-        string (n * 6)
-
-    let divideBy3 (x : string) =
-        let n = int x
-        string (n / 3)
-
-    let replace1by9 (x : string) =
-        x.Replace("1", "9")
-
-    let replace0by9 (x : string) =
-        x.Replace("0", "9")
-
-    let octalRepresentation (x : string) =
-        let n = int x
-        System.Convert.ToString(n, 8)
-
-    let deleteLast (x : string) =
-        if x.Length > 1 then
-            x.Substring(0, x.Length - 1)
+    let rec findPosition (item: string) : int * int =
+        let line = input |> Array.find (fun line -> line.StartsWith(item + " ", System.StringComparison.Ordinal))
+        if line.Contains " is at " then
+            let parts = line.Split([| ' '; ',' |])
+            int parts.[3], int parts.[4]
+        else if line.Contains " is between " then
+            let parts = line.Split([| ' '; ',' |])
+            let (x1,y1) = findPosition parts.[3]
+            let (x2,y2) = findPosition parts.[5]
+            (x1 + x2) / 2, (y1 + y2) / 2
+        else if line.Contains " from " then
+            let parts = line.Split([| ' '; ',' |])
+            let xReference, yReference = findPosition parts.[5]
+            let xOffset = int parts.[2]
+            let yOffset = int parts.[3]
+            xReference + xOffset, yReference + yOffset
         else
-            "0"
+            0, 0
 
-    // make function that takes int from 0 to 8 and a string. returns one of the above functions (based on the int input) applied to the str
-    let applyFunction (index : int) (x : string) =
-        match index with
-        | 0 -> append6 x
-        | 1 -> append3 x
-        | 2 -> times9 x
-        | 3 -> times6 x
-        | 4 -> divideBy3 x
-        | 5 -> replace1by9 x
-        | 6 -> replace0by9 x
-        | 7 -> octalRepresentation x
-        | 8 -> deleteLast x
-        | _ -> failwith "Index out of range"
-    
+    let shovelPos = findPosition "SHOVEL"
 
+    printfn "Result: %d, %d" (fst shovelPos) (snd shovelPos)
 
-    // make a list of list. each inner list is a combination of the integers from 0 to 8, of length 1, 2 or 3. e.g. [[0]; [1]; [2]; [3]; [4]; [5]; [0; 0]; [0; 1]; ...]
-    let rec combinations (n : int) (length : int) : int list list =
-        if length = 0 then
-            [[]]
-        else
-            [0..n] |> List.collect (fun x -> combinations n (length - 1) |> List.map (fun xs -> x :: xs))
+    let xPos = findPosition "X"
 
-    let allCombinations =
-        [1..3] |> List.collect (fun length -> combinations 8 length)
-
-
-    allCombinations
-    |> List.map (List.fold (fun acc f -> applyFunction f acc) "0")
-    |> List.distinct
-    |> List.sumBy (fun x -> int x)
-    |> printfn "Result: %d"
-
-
-
-
-
+    printfn "Result: %d, %d" (fst xPos) (snd xPos)
 
     0
