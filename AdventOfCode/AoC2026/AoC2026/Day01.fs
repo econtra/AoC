@@ -19,31 +19,25 @@ let input = System.IO.File.ReadAllLines("Inputs\\part1.txt")
 [<EntryPoint>]
 let main _argv =
 
-    let rec findPosition (item: string) : int * int =
-        let line = input |> Array.find (fun line -> line.StartsWith(item + " ", System.StringComparison.Ordinal))
-        if line.Contains " is at " then
-            let parts = line.Split([| ' '; ',' |])
-            int parts.[3], int parts.[4]
-        else if line.Contains " is between " then
-            let parts = line.Split([| ' '; ',' |])
-            let (x1,y1) = findPosition parts.[3]
-            let (x2,y2) = findPosition parts.[5]
-            (x1 + x2) / 2, (y1 + y2) / 2
-        else if line.Contains " from " then
-            let parts = line.Split([| ' '; ',' |])
-            let xReference, yReference = findPosition parts.[5]
-            let xOffset = int parts.[2]
-            let yOffset = int parts.[3]
-            xReference + xOffset, yReference + yOffset
-        else
-            0, 0
+    let hashPositions =
+        input
+        |> Array.mapi (fun row line ->
+            line
+            |> Seq.mapi (fun col c -> if c = '#' then Some(row, col) else None)
+            |> Seq.choose id
+            |> Seq.toList
+        )
+        |> Array.toList
 
-    let shovelPos = findPosition "SHOVEL"
+    let squares = 
+        hashPositions
+        |> List.map (fun pos -> let candidates = (pos,pos) ||> List.allPairs |> List.filter (fun ((x,y1),(_,y2)) -> y1 < y2)
+                                let squarescandidates = candidates |> List.filter (fun ((x,y1),(_,y2)) -> x+y2-y1 < input.Length && input[x+y2-y1][y1] = '#' && input[x+y2-y1][y2] = '#')
+                                squarescandidates
+                                |> List.map (fun ((x,y1),(_,y2)) -> x,y1,y2-y1)
+                                )
+        |> List.concat
 
-    printfn "Result: %d, %d" (fst shovelPos) (snd shovelPos)
-
-    let xPos = findPosition "X"
-
-    printfn "Result: %d, %d" (fst xPos) (snd xPos)
+    squares |> List.length |> printfn "Part 1: %d"
 
     0
